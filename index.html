@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Esquema Estratégico - Análisis de Red</title>
+    <style>
+        :root {
+            --fortaleza: #1a7a4c;
+            --fortaleza-light: #e8f5e9;
+            --fortaleza-mid: #a5d6a7;
+            --fortaleza-glow: #4caf50;
+            --nudo: #b23b2c;
+            --nudo-light: #fef0ef;
+            --nudo-mid: #f5c6c0;
+            --nudo-glow: #f44336;
+            --proyeccion: #5c3d8f;
+            --proyeccion-light: #f3eefb;
+            --proyeccion-mid: #cbb8e8;
+            --proyeccion-glow: #9c27b0;
+            --bg: #f7f6f4;
+            --card-bg: #ffffff;
+            --text: #2c2c2c;
+            --text-light: #5a5a5a;
+            --gold: #d4a017;
+            --gold-light: #fff8e1;
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.06);
+            --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.14);
+            --radius-sm: 8px;
+            --radius: 14px;
+            --radius-lg: 20px;
+            --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(160deg, #f0ede8 0%, #e8e4dc 30%, #f4f1ed 60%, #ece7df 100%);
+            min-height: 100vh;
+            padding: 24px 16px 40px;
+            color: var(--text);
+            line-height: 1.5;
+        }
+
+        /* Contenedor principal */
+        .main-container {
+            max-width: 1440px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+        }
+
+        /* Encabezado */
+        .header {
+            text-align: center;
+            padding: 10px 0 0;
+        }
+        .header h1 {
+            font-size: 2.1rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            color: #1e1e1e;
+            margin-bottom: 4px;
+        }
+        .header .subtitle {
+            font-size: 0.95rem;
+            color: #6b6b6b;
+            font-weight: 500;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+        }
+
+        /* BANNER DE CONCEPTOS TRANSVERSALES (los que más se repiten) */
+        .conceptos-transversales {
+            background: #ffffff;
+            border-radius: var(--radius-lg);
+            padding: 20px 26px;
+            box-shadow: var(--shadow-md);
+            border: 2px dashed #d9d4cb;
+            text-align: center;
+            position: relative;
+        }
+        .conceptos-transversales .label-transversal {
+            display: inline-block;
+            background: #3e3e3e;
+            color: #fff;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            padding: 6px 16px;
+            border-radius: 20px;
+            margin-bottom: 14px;
+        }
+        .conceptos-cloud {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            align-items: center;
+        }
+        .concepto-tag {
+            display: inline-block;
+            padding: 10px 18px;
+            border-radius: 28px;
+            font-weight: 700;
+            font-size: 0.92rem;
+            letter-spacing: 0.3px;
+            transition: var(--transition);
+            cursor: default;
+            position: relative;
+        }
+        /* Los 4 que más se repiten: MONITOREO, ARTICULACIÓN, EQUIPO, PROCESO */
+        .tag-muy-alta {
+            background: #1e1e1e;
+            color: #fff;
+            font-size: 1.15rem;
+            padding: 13px 22px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+            animation: pulse-tag 2.8s ease-in-out infinite;
+        }
+        .tag-alta {
+            background: #3a3a3a;
+            color: #fff;
+            font-size: 1.02rem;
+            padding: 10px 20px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
+        }
+        .tag-media {
+            background: #e0dcd4;
+            color: #2c2c2c;
+            font-size: 0.9rem;
+            padding: 8px 16px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+        }
+        @keyframes pulse-tag {
+            0%,
+            100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.04);
+            }
+        }
+        .tag-muy-alta:hover,
+        .tag-alta:hover,
+        .tag-media:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Grid de 3 columnas */
+        .grid-ejes {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 22px;
+            align-items: start;
+        }
+        @media (max-width: 1050px) {
+            .grid-ejes {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        @media (max-width: 700px) {
+            .grid-ejes {
+                grid-template-columns: 1fr;
+            }
+            .header h1 {
+                font-size: 1.5rem;
+            }
+        }
+
+        /* Tarjeta de cada eje */
+        .card-eje {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            padding: 0;
+            box-shadow: var(--shadow-md);
+            overflow: hidden;
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            height: fit-content;
+        }
+        .card-eje:hover {
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-2px);
+        }
+
+        /* Cabecera de cada tarjeta */
+        .card-header {
+            padding: 18px 22px 14px;
+            color: #fff;
+            font-weight: 800;
+            font-size: 1.15rem;
+            letter-spacing: 0.3px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            position: relative;
+        }
+        .card-header .icono {
+            font-size: 1.6rem;
+            line-height: 1;
+        }
+        .card-header.fortaleza {
+            background: linear-gradient(135deg, #1a7a4c 0%, #208b5c 100%);
+        }
+        .card-header.nudo {
+            background: linear-gradient(135deg, #b23b2c 0%, #c94433 100%);
+        }
+        .card-header.proyeccion {
+            background: linear-gradient(135deg, #5c3d8f 0%, #6d4ba0 100%);
+        }
+
+        /* Cuerpo de la tarjeta */
+        .card-body {
+            padding: 14px 18px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            flex-grow: 1;
+        }
+
+        /* Cada ítem */
+        .item {
+            padding: 11px 14px;
+            border-radius: var(--radius-sm);
+            font-size: 0.9rem;
+            font-weight: 500;
+            line-height: 1.45;
+            transition: var(--transition);
+            position: relative;
+            border-left: 3px solid transparent;
+            background: #fafaf8;
+            cursor: default;
+        }
+        .item:hover {
+            background: #f3f1ed;
+            border-left-color: #bbb;
+        }
+
+        /* Nivel de resaltado 0: normal */
+        .item-normal {
+            border-left-color: #d9d9d6;
+            background: #fafaf8;
+            color: #3a3a3a;
+        }
+
+        /* Nivel de resaltado 1: un asterisco (*) -> destacado moderado */
+        .item-asterisco {
+            border-left-color: #e0b04a;
+            background: #fefdf7;
+            font-weight: 600;
+            color: #4a3a1a;
+            box-shadow: inset 0 0 0 1px #f0e2b8;
+            position: relative;
+        }
+        .item-asterisco::after {
+            content: '★';
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.85rem;
+            color: #d4a017;
+            opacity: 0.7;
+            pointer-events: none;
+        }
+
+        /* Nivel de resaltado 2: RESALTA ESO -> resaltado fuerte */
+        .item-resalta {
+            border-left-color: #f59e0b;
+            background: linear-gradient(105deg, #fffdf2 0%, #fff9e0 60%, #fff3c4 100%);
+            font-weight: 700;
+            font-size: 0.96rem;
+            color: #3d2e08;
+            box-shadow: 0 2px 10px rgba(200, 140, 20, 0.18);
+            padding: 14px 16px;
+            animation: shimmer-resalta 3s ease-in-out infinite;
+            position: relative;
+            border: 1.5px solid #f0c860;
+        }
+        .item-resalta::before {
+            content: '🔶 ';
+            font-size: 0.85rem;
+        }
+        @keyframes shimmer-resalta {
+            0%,
+            100% {
+                box-shadow: 0 2px 10px rgba(200, 140, 20, 0.18);
+            }
+            50% {
+                box-shadow: 0 4px 18px rgba(200, 140, 20, 0.35);
+            }
+        }
+
+        /* Nivel de resaltado 3: RESALTA DOBLEMENTE ESO + asterisco -> máximo destaque */
+        .item-doble-resalta {
+            border-left: 5px solid #e67e00;
+            background: linear-gradient(105deg, #fff9ed 0%, #ffe8c0 50%, #ffda8f 100%);
+            font-weight: 800;
+            font-size: 1.02rem;
+            color: #2c1800;
+            box-shadow: 0 3px 14px rgba(200, 110, 0, 0.28);
+            padding: 15px 18px;
+            animation: glow-doble 2.2s ease-in-out infinite;
+            position: relative;
+            border: 2px solid #e67e00;
+        }
+        .item-doble-resalta::before {
+            content: '⚡ ';
+            font-size: 1rem;
+        }
+        .item-doble-resalta::after {
+            content: ' ★★';
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.9rem;
+            color: #c0392b;
+            opacity: 0.9;
+            pointer-events: none;
+            animation: spin-star 4s linear infinite;
+        }
+        @keyframes glow-doble {
+            0%,
+            100% {
+                box-shadow: 0 3px 14px rgba(200, 110, 0, 0.28);
+            }
+            50% {
+                box-shadow: 0 6px 24px rgba(220, 120, 0, 0.5);
+            }
+        }
+        @keyframes spin-star {
+            0% {
+                transform: translateY(-50%) rotate(0deg);
+            }
+            100% {
+                transform: translateY(-50%) rotate(360deg);
+            }
+        }
+
+        /* Subtítulo de sección dentro de la tarjeta */
+        .sub-seccion-label {
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            font-weight: 700;
+            color: #8a8a8a;
+            margin-top: 8px;
+            margin-bottom: 2px;
+            padding-left: 6px;
+            border-bottom: 2px solid #e8e8e8;
+            padding-bottom: 6px;
+        }
+
+        /* Tooltip sutil para indicar niveles */
+        .leyenda {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            justify-content: center;
+            padding: 6px 0;
+            font-size: 0.78rem;
+            color: #6b6b6b;
+        }
+        .leyenda span {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .leyenda .bolita {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+        .bolita.asterisco {
+            background: #d4a017;
+        }
+        .bolita.resalta {
+            background: #f59e0b;
+            box-shadow: 0 0 6px #f59e0b;
+        }
+        .bolita.doble {
+            background: #e67e00;
+            box-shadow: 0 0 10px #e67e00;
+            width: 14px;
+            height: 14px;
+        }
+
+        footer {
+            text-align: center;
+            font-size: 0.7rem;
+            color: #aaa;
+            padding-top: 10px;
+            letter-spacing: 0.5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+
+        <!-- Encabezado -->
+        <div class="header">
+            <h1>📊 Esquema Estratégico de la Red</h1>
+            <p class="subtitle">Fortalezas · Nudos Críticos · Proyecciones</p>
+        </div>
+
+        <!-- CONCEPTOS TRANSVERSALES (los que más se repiten) -->
+        <div class="conceptos-transversales">
+            <span class="label-transversal">🔍 Conceptos Clave Transversales</span>
+            <div class="conceptos-cloud">
+                <span class="concepto-tag tag-muy-alta">📋 MONITOREO</span>
+                <span class="concepto-tag tag-muy-alta">🔗 ARTICULACIÓN</span>
+                <span class="concepto-tag tag-alta">👥 EQUIPO</span>
+                <span class="concepto-tag tag-alta">⚙️ PROCESO</span>
+                <span class="concepto-tag tag-media">🔄 CAMBIO</span>
+                <span class="concepto-tag tag-media">🌐 RED</span>
+                <span class="concepto-tag tag-media">📚 PEDAGÓGICO</span>
+                <span class="concepto-tag tag-media">🏫 COMUNIDADES</span>
+            </div>
+        </div>
+
+        <!-- Leyenda de niveles de resaltado -->
+        <div class="leyenda">
+            <span><span class="bolita asterisco"></span> ★ Destacado (*)</span>
+            <span><span class="bolita resalta"></span> 🔶 Resaltado fuerte</span>
+            <span><span class="bolita doble"></span> ⚡ Máximo destaque (doble)</span>
+        </div>
+
+        <!-- Grid de 3 ejes -->
+        <div class="grid-ejes">
+
+            <!-- ==================== EJE 1: FORTALEZAS ==================== -->
+            <div class="card-eje">
+                <div class="card-header fortaleza">
+                    <span class="icono">✅</span> Factores Comunes Positivos / Fortalezas
+                </div>
+                <div class="card-body">
+                    <!-- Ítems normales -->
+                    <div class="item item-normal">🤝 Flexibilidad</div>
+                    <div class="item item-normal">🔀 Dividir la red</div>
+                    <div class="item item-normal">✔️ Validación por parte de los EE a la red</div>
+                    <div class="item item-normal">📝 Evaluación en cada jornada de red (Encuesta de Percepción)</div>
+                    <div class="item item-normal">📋 Bajada de las sesiones en las CAUE (Actas de Ejecución)</div>
+                    <div class="item item-normal">💪 Equipo más cohesionado</div>
+                    <div class="item item-normal">🛡️ Fortaleza frente a las adversidades</div>
+                    <div class="item item-normal">🤝 Coordinación con Encargados y Subdirectora</div>
+                    <div class="item item-normal">🏆 Reconocimiento del posicionamiento del Desarrollo Profesional Docente</div>
+                    <div class="item item-normal">📐 Instalación de mirada de articulación de instrumento de gestión</div>
+                    <div class="item item-normal">⚡ Importancia de la tensión para gestionar el cambio, vínculo real</div>
+                    <div class="item item-normal">🧠 Movilización del cambio de creencias, forma de enseñar la asignatura</div>
+
+                    <!-- Con (*) -->
+                    <div class="item item-asterisco">🏫 Buena recepción de los establecimientos educacionales</div>
+
+                    <!-- RESALTA ESO -->
+                    <div class="item item-resalta">🌱 La formación nace desde el interior de las comunidades y servicio</div>
+
+                    <!-- RESALTA DOBLEMENTE ESO + (*) -->
+                    <div class="item item-doble-resalta">📊 Instalación parcial de monitoreo</div>
+
+                    <!-- Sub-sección: Procesos que se cumplen -->
+                    <div class="sub-seccion-label">🔄 Procesos que se cumplen</div>
+                    <div class="item item-normal">👤 Cada uno cumple sus funciones (miembros - equipo)</div>
+                    <div class="item item-normal">🎯 Se busca siempre la mejora, por medio de diferentes estrategias</div>
+                    <div class="item item-normal">🤲 Hay metas comunes y apoyo mutuo, entre el Depto. y la SATP</div>
+                    <div class="item item-normal">🚦 Estaciones de avance antes de pasar al siguiente punto</div>
+
+                    <!-- RESALTA ESO -->
+                    <div class="item item-resalta">💡 Identificaron las carencias y lo asumieron como una oportunidad</div>
+                    <div class="item item-resalta">🧘 Postura pasiva hacia la transición para el cambio</div>
+
+                    <!-- Con (*) -->
+                    <div class="item item-asterisco">🚫 Una red no es un ciclo de capacitaciones, romper la falsa concepción</div>
+                </div>
+            </div>
+
+            <!-- ==================== EJE 2: NUDOS CRÍTICOS ==================== -->
+            <div class="card-eje">
+                <div class="card-header nudo">
+                    <span class="icono">⚠️</span> Nudos Críticos
+                </div>
+                <div class="card-body">
+                    <!-- Normales -->
+                    <div class="item item-normal">📧 Excesivos requerimientos para las escuelas</div>
+                    <div class="item item-normal">🏫 Mantener los mismos EE</div>
+                    <div class="item item-normal">🎯 Metas pocas claras de lo que se esperaba de la red</div>
+                    <div class="item item-normal">⏰ No tener el tiempo que se requiere para visitar en duplas</div>
+                    <div class="item item-normal">📄 Formato de la reportabilidad</div>
+                    <div class="item item-normal">📛 Diferencia entre las prácticas y lo declarado VTF</div>
+                    <div class="item item-normal">👩‍💼 Liderazgos de las directoras / sobrecarga en equipos primera infancia</div>
+                    <div class="item item-normal">☕ Recursos para los coffee (4)</div>
+                    <div class="item item-normal">🔗 Baja articulación con otros departamentos</div>
+                    <div class="item item-normal">📁 Gestión administrativa documental SATP</div>
+                    <div class="item item-normal">📊 Equipos con brechas de liderazgo pedagógico (foco administrativo por sobre el pedagógico)</div>
+                    <div class="item item-normal">❓ Errores conceptuales (colaboración, CAP)</div>
+                    <div class="item item-normal">🏢 Espacios para los trabajos formativos internos</div>
+                    <div class="item item-normal">🌍 Desconocimiento territorial lineamientos ministeriales (EE y SATP)</div>
+                    <div class="item item-normal">🧮 Contar con un profesor de matemática para instrumentos de evaluación</div>
+                    <div class="item item-normal">🚧 Se ejecuta pero sin monitoreo, sin saber qué es lo bueno o mal implementado, para el proceso de mejora</div>
+                    <div class="item item-normal">💔 Se pierde el respeto a los procesos del Depto., hay desprolijidad</div>
+
+                    <!-- Con (*) -->
+                    <div class="item item-asterisco">📅 Planificación de la Subdirección</div>
+                    <div class="item item-asterisco">👥 Mantener los mismos equipos de soporte</div>
+                </div>
+            </div>
+
+            <!-- ==================== EJE 3: PROYECCIONES / DESAFÍOS ==================== -->
+            <div class="card-eje">
+                <div class="card-header proyeccion">
+                    <span class="icono">🚀</span> Proyecciones / Desafíos
+                </div>
+                <div class="card-body">
+                    <!-- Normales -->
+                    <div class="item item-normal">📅 Condiciones base como calendarización</div>
+                    <div class="item item-normal">🔗 Articulación entre encargados</div>
+                    <div class="item item-normal">🎨 Reuniones más diversas acorde a las funciones</div>
+                    <div class="item item-normal">🏃 Movilizar a los estudiantes, acompañamiento al aula</div>
+                    <div class="item item-normal">🧩 Modelamiento de la red</div>
+                    <div class="item item-normal">🌱 Ampliar cobertura a primer ciclo y primera infancia</div>
+                    <div class="item item-normal">🔄 Retomar periodicidad a las reuniones del departamento de primera infancia</div>
+                    <div class="item item-normal">🔬 Participar de los laboratorios / espacio que corresponde a los días viernes no lunes</div>
+                    <div class="item item-normal">📜 Entre los acuerdos se quieren establecer protocolos y difundir entre las comunidades para potenciar</div>
+                    <div class="item item-normal">📖 Aprender más sobre los procesos de los otros deptos.</div>
+                    <div class="item item-normal">🏫 Promover visita entre EE</div>
+
+                    <!-- RESALTA ESO -->
+                    <div class="item item-resalta">🏛️ Salir de la experticia personal a una experticia institucional</div>
+                    <div class="item item-resalta">🔩 Mecanismos de articulación entre departamentos para procesos críticos (PIE - Docente Más - BRP entre otros)</div>
+                    <div class="item item-resalta">🧬 Integración sistémica</div>
+
+                    <!-- Con (*) -->
+                    <div class="item item-asterisco">📈 Cambiar la mirada desde lo administrativo a lo pedagógico</div>
+                </div>
+            </div>
+
+        </div>
+
+        <footer>
+            Esquema generado con niveles de resaltado: ★ (asterisco) · 🔶 (resaltado fuerte) · ⚡ (máximo destaque) | Los conceptos más repetidos se destacan en la franja superior
+        </footer>
+    </div>
+</body>
+</html>
